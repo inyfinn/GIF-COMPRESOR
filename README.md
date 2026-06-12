@@ -2,6 +2,8 @@
 
 Narzędzie do kompresji GIF-ów marketingowych — tryb web (Flask) + skrypty CLI.
 
+Repozytorium: [github.com/inyfinn/GIF-COMPRESOR](https://github.com/inyfinn/GIF-COMPRESOR)
+
 ## Uruchomienie
 
 ```bat

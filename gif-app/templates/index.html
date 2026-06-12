@@ -4,20 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GIF Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ── Tokens ──────────────────────────────────────────── */
+/* ── Tokens (ui-ux-pro-max: slate + green CTA) ─────── */
 :root {
-  --bg:        #0b0e1a;
-  --bg2:       #111525;
-  --surface:   #151928;
-  --surface2:  #1b2036;
-  --border:    #252d45;
-  --border2:   #2e3858;
-  --text:      #e9ecf5;
-  --text2:     #7b85a6;
-  --text3:     #4a5270;
-  --accent:    #4f8aff;
-  --accent2:   #3a6fd4;
+  --bg:        #0f172a;
+  --bg2:       #1e293b;
+  --surface:   #1e293b;
+  --surface2:  #334155;
+  --border:    #334155;
+  --border2:   #475569;
+  --text:      #f8fafc;
+  --text2:     #94a3b8;
+  --text3:     #64748b;
+  --accent:    #3b82f6;
+  --accent2:   #2563eb;
+  --ultra:     #a855f7;
+  --ultra2:    #9333ea;
   --green:     #22c55e;
   --green2:    rgba(34,197,94,.12);
   --red:       #f04855;
@@ -30,10 +35,15 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 14px; scroll-behavior: smooth; }
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 /* ── Scrollbar ──────────────────────────────────────── */
@@ -253,7 +263,9 @@ body {
   transition: background .15s, color .15s;
 }
 .tab.active { background: var(--accent); color: #fff; }
+.tab.active.ultra-tab { background: linear-gradient(135deg, var(--ultra), var(--ultra2)); }
 .tab:hover:not(.active) { background: var(--border); color: var(--text); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Mode description */
 .mode-desc {
@@ -290,11 +302,12 @@ input[type=range]::-webkit-slider-thumb {
 
 /* Preset pill */
 .preset-pill {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   margin-top: 14px; padding: 8px 14px;
   background: var(--surface2); border: 1px solid var(--border);
   border-radius: var(--r); font-size: .82rem;
 }
+.preset-pill.ultra-pill .pn { color: var(--ultra); }
 .preset-pill .pn { color: var(--accent); font-weight: 600; }
 .preset-pill .pd { color: var(--text2); }
 .preset-pill .ps { color: var(--green); font-size: .75rem; margin-left: auto; }
@@ -316,13 +329,14 @@ input[type=text]::placeholder { color: var(--text3); }
 /* Run button */
 .btn-run {
   width: 100%; margin-top: 18px;
-  padding: 13px; border: none; border-radius: var(--r);
-  background: linear-gradient(135deg, #4f8aff 0%, #6860ff 100%);
+  padding: 14px; border: none; border-radius: var(--r);
+  background: linear-gradient(135deg, var(--accent) 0%, #6366f1 100%);
   color: #fff; font-size: .95rem; font-weight: 600;
   cursor: pointer; letter-spacing: -.01em;
-  box-shadow: 0 4px 24px rgba(79,138,255,.3);
+  box-shadow: 0 4px 24px rgba(59,130,246,.3);
   transition: opacity .15s, transform .1s;
 }
+.btn-run:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .btn-run:hover:not(:disabled) { opacity: .9; }
 .btn-run:active:not(:disabled) { transform: scale(.99); }
 .btn-run:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
@@ -338,6 +352,7 @@ input[type=text]::placeholder { color: var(--text3); }
 .summary-section { display: none; }
 .summary-section.visible { display: block; }
 .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 640px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } .tabs .tab { font-size: .75rem; padding: 8px 6px; } }
 .summary-card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--r); padding: 14px 16px;
@@ -457,7 +472,7 @@ tbody tr:hover td { background: rgba(255,255,255,.015); }
     </span>
     <span class="badge">
       <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M6.5 2v9M2 6.5h9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
-      Dwa tryby kompresji
+      Trzy tryby: Jakosc / Klatki / ULTRA
     </span>
   </div>
 
@@ -501,7 +516,7 @@ tbody tr:hover td { background: rgba(255,255,255,.015); }
     <div class="tabs">
       <button class="tab active" onclick="setMode('quality')">Jakość (1-10)</button>
       <button class="tab" onclick="setMode('frames')">Klatki (1-10)</button>
-      <button class="tab" onclick="setMode('ultra')">ULTRA</button>
+      <button class="tab ultra-tab" id="tabUltra" onclick="setMode('ultra')">ULTRA</button>
     </div>
 
     <!-- Mode description -->
@@ -662,21 +677,35 @@ const fP = {
 function setMode(m) {
   mode = m;
   const tabIdx = {quality:0, frames:1, ultra:2}[m] ?? 0;
-  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===tabIdx));
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', i===tabIdx);
+    t.setAttribute('aria-selected', i===tabIdx ? 'true' : 'false');
+  });
   const el = document.getElementById('modeDesc');
   const lvlWrap = document.querySelector('.level-wrap');
+  const pill = document.querySelector('.preset-pill');
   const outTpl = document.getElementById('outTemplate');
+  const btnRun = document.getElementById('btnRun');
   if (m === 'quality') {
-    el.innerHTML = '<strong>Jakosc</strong> - kolory + lossy, stale 2 z 3 klatek. Poziom 6 = zalecany.';
+    el.innerHTML = '<strong>Jakosc</strong> — kolory + lossy, stale 2 z 3 klatek. Poziom <strong>6</strong> = zalecany.';
     lvlWrap.style.display = '';
+    pill.classList.remove('ultra-pill');
+    btnRun.style.background = 'linear-gradient(135deg, var(--accent) 0%, #6366f1 100%)';
+    btnRun.style.boxShadow = '0 4px 24px rgba(59,130,246,.3)';
     if (outTpl.value === 'Skompresowane ULTRA') outTpl.value = 'Skompresowane';
   } else if (m === 'frames') {
-    el.innerHTML = '<strong>Klatki</strong> - tylko redukcja klatek, bez zmiany jakosci obrazu. Drugi pass na Skompresowane/.';
+    el.innerHTML = '<strong>Klatki</strong> — tylko redukcja klatek, bez zmiany jakosci. Drugi pass na juz skompresowanym GIF.';
     lvlWrap.style.display = '';
+    pill.classList.remove('ultra-pill');
+    btnRun.style.background = 'linear-gradient(135deg, var(--accent) 0%, #6366f1 100%)';
+    btnRun.style.boxShadow = '0 4px 24px rgba(59,130,246,.3)';
     if (outTpl.value === 'Skompresowane ULTRA') outTpl.value = 'Skompresowane';
   } else {
-    el.innerHTML = '<strong>ULTRA</strong> - max 4 klatki (zamrozone + ostatnia), lossy 70. Pierwsza klatka = intro do konca freeze, ostatnia = finalny stan do konca animacji. Folder: <code>Skompresowane ULTRA</code>.';
+    el.innerHTML = '<strong>ULTRA</strong> — max 4 klatki (zamrozone + ostatnia), lossy 70. Pierwsza klatka trzyma intro + freeze (~2,3 s), ostatnia = finalny stan do konca animacji.';
     lvlWrap.style.display = 'none';
+    pill.classList.add('ultra-pill');
+    btnRun.style.background = 'linear-gradient(135deg, var(--ultra) 0%, var(--ultra2) 100%)';
+    btnRun.style.boxShadow = '0 4px 24px rgba(168,85,247,.35)';
     outTpl.value = 'Skompresowane ULTRA';
   }
   updatePreset();
