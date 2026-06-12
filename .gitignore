@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.log
+*.json
+.env
+.venv/
+venv/
+gif-app/_tools/gifsicle.zip
+gif-app/__pycache__/
